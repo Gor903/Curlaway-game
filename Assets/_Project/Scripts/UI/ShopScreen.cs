@@ -35,6 +35,7 @@ namespace Curlaway.UI
 
         void Awake()
         {
+            gameObject.AddComponent<WideScreenColumn>();
             buyButton.onClick.AddListener(() => BuyPressed?.Invoke());
             restoreButton.onClick.AddListener(() => RestorePressed?.Invoke());
             backButton.onClick.AddListener(() => BackPressed?.Invoke());

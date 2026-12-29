@@ -38,6 +38,7 @@ namespace Curlaway.UI
 
         void Awake()
         {
+            gameObject.AddComponent<WideScreenColumn>();
             soundButton.onClick.AddListener(() => SoundPressed?.Invoke());
             hapticsButton.onClick.AddListener(() => HapticsPressed?.Invoke());
             languageButton.onClick.AddListener(() => LanguagePressed?.Invoke());
