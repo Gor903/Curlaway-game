@@ -67,7 +67,7 @@ namespace Curlaway.Editor
             if (!string.IsNullOrEmpty(number)) PlayerSettings.iOS.buildNumber = number;
 
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
-            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneOnly;
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetScriptingBackend(ios, ScriptingImplementation.IL2CPP);
             EditorUserBuildSettings.development = false;
