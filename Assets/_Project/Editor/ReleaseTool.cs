@@ -118,7 +118,7 @@ namespace Curlaway.Editor
             var background = AssetDatabase.LoadAssetAtPath<Texture2D>(ReleaseSettings.AdaptiveBackgroundPath);
             if (foreground == null || background == null) return;
 
-            PlatformIconKind kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            PlatformIconKind kind = AdaptiveKind(target);
             PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(target, kind);
 
             foreach (PlatformIcon icon in adaptive)
@@ -126,6 +126,10 @@ namespace Curlaway.Editor
 
             PlayerSettings.SetPlatformIcons(target, kind, adaptive);
         }
+
+        // Looked up by name: naming the Android module's type would stop the iOS editor from compiling.
+        static PlatformIconKind AdaptiveKind(UnityEditor.Build.NamedBuildTarget target) =>
+            PlayerSettings.GetSupportedIconKinds(target).First(k => k.ToString().Contains("Adaptive"));
 
         // ---- verify -----------------------------------------------------------
 
@@ -284,7 +288,7 @@ namespace Curlaway.Editor
 
         static IEnumerable<string> VerifyIcons(UnityEditor.Build.NamedBuildTarget target)
         {
-            PlatformIconKind kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            PlatformIconKind kind = AdaptiveKind(target);
             PlatformIcon[] adaptive = PlayerSettings.GetPlatformIcons(target, kind);
 
             if (adaptive == null || adaptive.Length == 0)
