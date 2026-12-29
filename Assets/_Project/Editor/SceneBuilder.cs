@@ -32,6 +32,8 @@ namespace Curlaway.Editor
         static readonly Vector2 ReferenceResolution = new Vector2(1080, 1920);
         const float CameraDepth = -10f;
         const int LabelFontSize = 56;
+        const float HudLineBottom = 0.28f;
+        const float HudLineTop = 0.72f;
         const int ButtonFontSize = 52;
         const int PanelFontSize = 84;
         const float PanelAlpha = 0.94f;
@@ -438,9 +440,11 @@ namespace Curlaway.Editor
             RectTransform screen = Rect("GameScreen", parent, Vector2.zero, Vector2.one);
             RectTransform bar = Rect("TopBar", screen, new Vector2(0, 1 - config.topBarFraction), Vector2.one);
             Button back = BackButton(bar, 0.5f, style);
-            Text level = Label("LevelLabel", bar, font, style, StyleRole.UiText, TextAnchor.MiddleLeft, LabelFontSize, new Vector2(0.18f, 0), new Vector2(0.45f, 1));
-            Text lives = Label("LivesLabel", bar, font, style, StyleRole.UiText, TextAnchor.MiddleCenter, LabelFontSize, new Vector2(0.45f, 0), new Vector2(0.68f, 1));
-            Button hint = ButtonWith("HintButton", bar, font, null, style, ButtonFontSize, new Vector2(0.72f, 0.2f), new Vector2(0.96f, 0.8f));
+            Text level = Label("LevelLabel", bar, font, style, StyleRole.UiText, TextAnchor.MiddleLeft, LabelFontSize, new Vector2(0.17f, HudLineBottom), new Vector2(0.43f, HudLineTop));
+            Text lives = Label("LivesLabel", bar, font, style, StyleRole.UiText, TextAnchor.MiddleCenter, LabelFontSize, new Vector2(0.46f, HudLineBottom), new Vector2(0.68f, HudLineTop));
+            Button hint = ButtonWith("HintButton", bar, font, null, style, ButtonFontSize, new Vector2(0.69f, 0.2f), new Vector2(0.97f, 0.8f));
+            FitLine(level, LabelFontSize);
+            FitLine(lives, LabelFontSize);
             FitCaption(hint.GetComponentInChildren<Text>());
 
             GameObject win = Panel("WinPanel", screen, font, Strings.Key.LevelCleared, style);
@@ -547,11 +551,17 @@ namespace Curlaway.Editor
         // For a narrow pill: the caption shrinks to stay inside the straight part, whatever the language.
         static void FitCaption(Text caption)
         {
-            caption.rectTransform.anchorMin = new Vector2(0.08f, 0f);
-            caption.rectTransform.anchorMax = new Vector2(0.92f, 1f);
-            caption.resizeTextForBestFit = true;
-            caption.resizeTextMinSize = CardFontMinSize;
-            caption.resizeTextMaxSize = ButtonFontSize;
+            caption.rectTransform.anchorMin = new Vector2(0.08f, 0.15f);
+            caption.rectTransform.anchorMax = new Vector2(0.92f, 0.85f);
+            FitLine(caption, ButtonFontSize);
+        }
+
+        // In a box too low for two large lines, best fit keeps the text on one line and shrinks it instead.
+        static void FitLine(Text text, int maxSize)
+        {
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = CardFontMinSize;
+            text.resizeTextMaxSize = maxSize;
         }
 
         // The same place on every screen: the top left, in the title row or the game's top bar.
