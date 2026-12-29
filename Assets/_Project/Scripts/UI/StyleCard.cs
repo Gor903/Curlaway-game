@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Curlaway.Core;
 using Curlaway.Gameplay;
 using Curlaway.Themes;
@@ -18,6 +19,9 @@ namespace Curlaway.UI
         public Button Button => button;
         public string LockText => lockLabel.text;
 
+        // Style names are save ids, so only the label gets the space: "MinimalDark" reads "Minimal Dark".
+        public static string Title(string id) => Regex.Replace(id, "(?<=[a-z])(?=[A-Z])", " ");
+
         // pressable lets a locked card take a press too, for the rewarded-ad unlock.
         public void Show(StyleAsset style, bool unlocked, bool pressable, bool chosen, string lockText, Board sample, GameplayConfig config, float lockedAlpha)
         {
@@ -26,7 +30,7 @@ namespace Curlaway.UI
             button.targetGraphic.color = style.Background;
             preview.Set(style, sample, config);
             preview.color = new Color(1f, 1f, 1f, alpha);
-            nameLabel.text = style.Name;
+            nameLabel.text = Title(style.Name);
             Color text = style.UiText;
             text.a = alpha;
             nameLabel.color = text;
