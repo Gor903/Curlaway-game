@@ -46,6 +46,7 @@ namespace Curlaway.UI
 
         void Awake()
         {
+            gameObject.AddComponent<WideScreenColumn>();
             playButton.onClick.AddListener(() => PlayPressed?.Invoke());
             levelsButton.onClick.AddListener(() => LevelsPressed?.Invoke());
             stylesButton.onClick.AddListener(() => StylesPressed?.Invoke());
