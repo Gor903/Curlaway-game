@@ -441,6 +441,7 @@ namespace Curlaway.Editor
             Text level = Label("LevelLabel", bar, font, style, StyleRole.UiText, TextAnchor.MiddleLeft, LabelFontSize, new Vector2(0.18f, 0), new Vector2(0.45f, 1));
             Text lives = Label("LivesLabel", bar, font, style, StyleRole.UiText, TextAnchor.MiddleCenter, LabelFontSize, new Vector2(0.45f, 0), new Vector2(0.68f, 1));
             Button hint = ButtonWith("HintButton", bar, font, null, style, ButtonFontSize, new Vector2(0.72f, 0.2f), new Vector2(0.96f, 0.8f));
+            FitCaption(hint.GetComponentInChildren<Text>());
 
             GameObject win = Panel("WinPanel", screen, font, Strings.Key.LevelCleared, style);
             Text winHint = Label("HintEarnedLabel", win.transform, font, style, StyleRole.UiText, TextAnchor.MiddleCenter, LabelFontSize, new Vector2(0, 0.4f), new Vector2(1, 0.5f));
@@ -541,6 +542,16 @@ namespace Curlaway.Editor
             Text caption = Label("Caption", rect, font, style, StyleRole.Background, TextAnchor.MiddleCenter, size, Vector2.zero, Vector2.one);
             if (captionKey != null) Localise(caption, captionKey);
             return button;
+        }
+
+        // For a narrow pill: the caption shrinks to stay inside the straight part, whatever the language.
+        static void FitCaption(Text caption)
+        {
+            caption.rectTransform.anchorMin = new Vector2(0.08f, 0f);
+            caption.rectTransform.anchorMax = new Vector2(0.92f, 1f);
+            caption.resizeTextForBestFit = true;
+            caption.resizeTextMinSize = CardFontMinSize;
+            caption.resizeTextMaxSize = ButtonFontSize;
         }
 
         // The same place on every screen: the top left, in the title row or the game's top bar.
