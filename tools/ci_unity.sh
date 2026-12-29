@@ -3,6 +3,7 @@
 #
 #   tools/ci_unity.sh tests      EditMode then PlayMode, categories in CI_EXCLUDE left out
 #   tools/ci_unity.sh release    signed .aab through Curlaway.Editor.ReleaseTool.CIBuild
+#   tools/ci_unity.sh ios        Xcode project through Curlaway.Editor.BuildIOS.CIExport
 #
 # Every trap this script steps around cost a CI round on Hypnotic Rings; see unity/_shared/CI.md.
 set -uo pipefail
@@ -19,8 +20,8 @@ fail() { printf '  FAIL  %s\n' "$*" >&2; }
 
 job="${1:-}"
 case "$job" in
-  tests|release) ;;
-  *) echo "usage: $0 tests | release" >&2; exit 2 ;;
+  tests|release|ios) ;;
+  *) echo "usage: $0 tests | release | ios" >&2; exit 2 ;;
 esac
 
 command -v python3 >/dev/null 2>&1 || { apt-get update -qq >/dev/null && apt-get install -y -qq python3 >/dev/null; }
@@ -97,13 +98,17 @@ tests() {
   return "$status"
 }
 
-release() {
+strip_bridge() {
   if grep -q '"com.coplaydev.unity-mcp"' "$PROJECT_ROOT/Packages/manifest.json"; then
     unity remove-mcp -executeMethod Curlaway.Editor.PackageTool.CIRemoveMcp
     grep -q '"com.coplaydev.unity-mcp"' "$PROJECT_ROOT/Packages/manifest.json" \
       && { fail "the MCP bridge is still in the manifest"; return 1; }
     say "MCP bridge removed for this build"
   fi
+}
+
+release() {
+  strip_bridge || return 1
 
   local ks=/tmp/ci-signing/upload.keystore
   mkdir -p /tmp/ci-signing
@@ -126,6 +131,21 @@ release() {
     return 1
   fi
   say "built $(basename "$aab"), $(stat -c %s "$aab") bytes"
+}
+
+ios() {
+  strip_bridge || return 1
+
+  local project="$PROJECT_ROOT/.artifacts/builds/ios"
+  unity build-ios -buildTarget iOS -executeMethod Curlaway.Editor.BuildIOS.CIExport
+  local build_status=$?
+  grep -E "BUILD REFUSED|\[Curlaway\] Build|^  - " "$LOG_DIR/build-ios.log"
+  if [ "$build_status" -ne 0 ] || [ ! -d "$project/Unity-iPhone.xcodeproj" ]; then
+    fail "no Xcode project produced (unity exit $build_status)"
+    grep -E "error CS|Exception|Error building|compiler errors|Aborting" "$LOG_DIR/build-ios.log" | awk '!seen[$0]++' | head -40
+    return 1
+  fi
+  say "exported the Xcode project"
 }
 
 "$job"
