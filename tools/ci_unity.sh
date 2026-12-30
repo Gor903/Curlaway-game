@@ -3,6 +3,7 @@
 #
 #   tools/ci_unity.sh tests      EditMode then PlayMode, categories in CI_EXCLUDE left out
 #   tools/ci_unity.sh release    signed .aab through Curlaway.Editor.ReleaseTool.CIBuild
+#   tools/ci_unity.sh screens    App Store pictures at every size, through the StoreScreens tests
 #   tools/ci_unity.sh ios        Xcode project through Curlaway.Editor.BuildIOS.CIExport
 #
 # Every trap this script steps around cost a CI round on Hypnotic Rings; see unity/_shared/CI.md.
@@ -20,8 +21,8 @@ fail() { printf '  FAIL  %s\n' "$*" >&2; }
 
 job="${1:-}"
 case "$job" in
-  tests|release|ios) ;;
-  *) echo "usage: $0 tests | release | ios" >&2; exit 2 ;;
+  tests|release|ios|screens) ;;
+  *) echo "usage: $0 tests | release | ios | screens" >&2; exit 2 ;;
 esac
 
 command -v python3 >/dev/null 2>&1 || { apt-get update -qq >/dev/null && apt-get install -y -qq python3 >/dev/null; }
@@ -131,6 +132,19 @@ release() {
     return 1
   fi
   say "built $(basename "$aab"), $(stat -c %s "$aab") bytes"
+}
+
+screens() {
+  # Drawing needs a display and OpenGL; Mesa's software renderer gives both without a GPU.
+  apt-get update -qq >/dev/null && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null || { fail "could not install Mesa"; return 1; }
+  rm -f "$RESULTS_DIR/screens.xml"
+  LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x1024x24" \
+    "$UNITY_BIN" -batchmode -force-glcore -projectPath "$PROJECT_ROOT" -logFile "$LOG_DIR/screens.log" \
+    -runTests -testPlatform PlayMode -testCategory StoreScreens -testResults "$RESULTS_DIR/screens.xml"
+  if ! summarise PlayMode "$RESULTS_DIR/screens.xml"; then
+    grep -E "error CS|Exception|Aborting|Fatal|Crash|GfxDevice|OpenGL" "$LOG_DIR/screens.log" | sort -u | head -40
+    return 1
+  fi
 }
 
 ios() {
