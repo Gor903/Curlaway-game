@@ -1,0 +1,50 @@
+name: store upload
+
+# Lists the App Store screenshot slots and, on request, fills the empty ones with the pictures "store screens" drew.
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Fill the empty slots (off only lists them)
+        type: boolean
+        default: false
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/store-upload.yml
+      - tools/store_upload.py
+
+concurrency:
+  group: store-upload
+  cancel-in-progress: false
+
+# Only people with write access see a draft release, so reading it needs contents: write.
+permissions:
+  contents: write
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - run: python3 -m pip install --quiet --break-system-packages "pyjwt[crypto]" requests
+
+      - name: List
+        if: ${{ !inputs.upload }}
+        run: python3 tools/store_upload.py list
+
+      - name: Upload
+        if: ${{ inputs.upload }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft and .tag_name == "store-screens") | .assets[0].id')
+          gh api -H "Accept: application/octet-stream" "repos/$GITHUB_REPOSITORY/releases/assets/$id" > screens.tar.gz
+          mkdir pictures && tar -xzf screens.tar.gz -C pictures
+          python3 tools/store_upload.py upload pictures
