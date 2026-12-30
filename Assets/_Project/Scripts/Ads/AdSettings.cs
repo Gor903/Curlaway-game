@@ -9,7 +9,8 @@ namespace Curlaway.Ads
     {
         public const string ResourceName = "AdUnitIds";
 
-        public const string PrivacyPolicyUrl = "https://curlaway-privacy.gor-beglaryan-rw.workers.dev/";
+        public const string PrivacyPolicyUrl = "https://gor903.github.io/Curlaway/privacy/";
+        public const string TermsUrl = "https://gor903.github.io/Curlaway/terms/";
 
         // Apple shows this sentence in the tracking prompt; an iOS build without it crashes when the prompt opens.
         public const string TrackingUsageDescription =

@@ -8,6 +8,8 @@ using UnityEngine.UI;
 namespace Curlaway.UI
 {
     // A sample board drawn in one style, as a UI mesh; it mirrors the line look closely enough to choose by, with mitred joins and no caps.
+    // Needs its own CanvasRenderer in the scene: in the editor nothing is drawn without one.
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class StylePreview : MaskableGraphic
     {
         StyleAsset style;
