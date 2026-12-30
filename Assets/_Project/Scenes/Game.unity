@@ -265,6 +265,7 @@ GameObject:
   m_Component:
   - component: {fileID: 79389577}
   - component: {fileID: 79389578}
+  - component: {fileID: 79389579}
   m_Layer: 0
   m_Name: Preview
   m_TagString: Untagged
@@ -311,6 +312,14 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!222 &79389579
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79389576}
+  m_CullTransparentMesh: 1
 --- !u!114 &103495481
 MonoBehaviour:
   m_ObjectHideFlags: 0

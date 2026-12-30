@@ -41,9 +41,12 @@ namespace Curlaway.Tests.PlayMode
             yield return Save(size, "01-home");
             Assert.IsTrue(app.OpenLevel(ClearedLevels));
             yield return Save(size, "02-level");
+            // Lines take their colours when a level opens, so the style goes first, as it does in play.
             Assert.IsTrue(app.ChooseStyle(OceanStyle));
+            Assert.IsTrue(app.OpenLevel(ClearedLevels));
             yield return Save(size, "03-level-ocean");
             Assert.IsTrue(app.ChooseStyle(SumieStyle));
+            Assert.IsTrue(app.OpenLevel(ClearedLevels));
             yield return Save(size, "04-level-sumie");
             Assert.IsTrue(app.ChooseStyle(0));
             app.OpenStyles();
