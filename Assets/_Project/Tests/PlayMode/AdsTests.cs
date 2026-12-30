@@ -206,6 +206,20 @@ namespace Curlaway.Tests.PlayMode
             Assert.AreEqual(AdSettings.PrivacyPolicyUrl, opened);
         }
 
+        [UnityTest]
+        public IEnumerator Shop_PrivacyAndTermsLinksOpenTheirPages()
+        {
+            yield return BootWithAds();
+            string opened = null;
+            app.OpenUrl = url => opened = url;
+            yield return Click(app.Home.ShopButton);
+
+            yield return Click(app.ShopScreen.PrivacyButton);
+            Assert.AreEqual(AdSettings.PrivacyPolicyUrl, opened);
+            yield return Click(app.ShopScreen.TermsButton);
+            Assert.AreEqual(AdSettings.TermsUrl, opened);
+        }
+
         void AssertShowsOwned()
         {
             Assert.IsFalse(app.ShopScreen.BuyButton.gameObject.activeInHierarchy);

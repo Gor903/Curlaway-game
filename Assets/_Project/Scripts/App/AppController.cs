@@ -117,6 +117,8 @@ namespace Curlaway.App
             settings.BackPressed += GoHome;
             shopScreen.BuyPressed += BuyRemoveAds;
             shopScreen.RestorePressed += RestorePurchases;
+            shopScreen.PrivacyPressed += ShowPrivacyPolicy;
+            shopScreen.TermsPressed += ShowTerms;
             shopScreen.BackPressed += GoHome;
             game.ProgressChanged += SaveNow;
             game.HomeRequested += GoHome;
@@ -282,6 +284,11 @@ namespace Curlaway.App
         void ShowPrivacyPolicy()
         {
             OpenUrl(AdSettings.PrivacyPolicyUrl);
+        }
+
+        void ShowTerms()
+        {
+            OpenUrl(AdSettings.TermsUrl);
         }
 
         void ShowAdChoices()

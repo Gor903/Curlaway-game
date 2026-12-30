@@ -406,6 +406,8 @@ namespace Curlaway.Editor
             Set(shop, "statusLabel", statusLabel);
             Set(shop, "restoreButton", restore);
             Set(shop, "messageLabel", FittedLabel("MessageLabel", screen, font, style, ShopSmallFontSize, 1f, new Vector2(0.05f, 0.13f), new Vector2(0.95f, 0.18f)));
+            Set(shop, "privacyButton", LinkButton("PrivacyLink", screen, font, Strings.Key.Privacy, style, new Vector2(0.06f, 0.04f), new Vector2(0.49f, 0.11f)));
+            Set(shop, "termsButton", LinkButton("TermsLink", screen, font, Strings.Key.Terms, style, new Vector2(0.51f, 0.04f), new Vector2(0.94f, 0.11f)));
             Set(shop, "backButton", BackButton(screen, HeaderCentre, style));
             return shop;
         }
@@ -585,6 +587,17 @@ namespace Curlaway.Editor
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = outline;
             Localise(Label("Caption", rect, font, style, StyleRole.UiText, TextAnchor.MiddleCenter, size, Vector2.zero, Vector2.one), captionKey);
+            return button;
+        }
+
+        // Words alone, for the small print under a screen's real choices.
+        static Button LinkButton(string name, Transform parent, Font font, string captionKey, StyleAsset style, Vector2 min, Vector2 max)
+        {
+            Text text = FittedLabel(name, parent, font, style, ShopSmallFontSize, 1f, min, max);
+            Localise(text, captionKey);
+            text.raycastTarget = true;
+            var button = text.gameObject.AddComponent<Button>();
+            button.targetGraphic = text;
             return button;
         }
 

@@ -14,6 +14,8 @@ namespace Curlaway.UI
         [SerializeField] Text statusLabel;
         [SerializeField] Button restoreButton;
         [SerializeField] Text messageLabel;
+        [SerializeField] Button privacyButton;
+        [SerializeField] Button termsButton;
         [SerializeField] Button backButton;
 
         bool owned;
@@ -23,6 +25,8 @@ namespace Curlaway.UI
 
         public event Action BuyPressed;
         public event Action RestorePressed;
+        public event Action PrivacyPressed;
+        public event Action TermsPressed;
         public event Action BackPressed;
 
         public Button BuyButton => buyButton;
@@ -31,6 +35,8 @@ namespace Curlaway.UI
         public Text StatusLabel => statusLabel;
         public Button RestoreButton => restoreButton;
         public Text MessageLabel => messageLabel;
+        public Button PrivacyButton => privacyButton;
+        public Button TermsButton => termsButton;
         public Button BackButton => backButton;
 
         void Awake()
@@ -38,6 +44,8 @@ namespace Curlaway.UI
             gameObject.AddComponent<WideScreenColumn>();
             buyButton.onClick.AddListener(() => BuyPressed?.Invoke());
             restoreButton.onClick.AddListener(() => RestorePressed?.Invoke());
+            privacyButton.onClick.AddListener(() => PrivacyPressed?.Invoke());
+            termsButton.onClick.AddListener(() => TermsPressed?.Invoke());
             backButton.onClick.AddListener(() => BackPressed?.Invoke());
         }
 
