@@ -13,7 +13,7 @@ API = "https://api.appstoreconnect.apple.com/v1"
 APP = "6853553780"
 EDITABLE = {"PREPARE_FOR_SUBMISSION", "REJECTED", "METADATA_REJECTED", "DEVELOPER_REJECTED", "INVALID_BINARY"}
 PICTURES = ["01-home", "02-level", "03-level-ocean", "04-level-sumie", "05-styles", "06-levels"]
-# Folder of pictures -> the API's name for the slot. Apple does not document the Duo names yet.
+# Folder of pictures -> the API's name for the slot. Apple does not document the Duo name yet.
 SLOTS = {
     "iphone-dynamic-island-large": "APP_IPHONE_67",
     "iphone-dynamic-island-medium": "APP_IPHONE_61",
@@ -30,6 +30,10 @@ SLOTS = {
     "ipad-9-7": "APP_IPAD_97",
     "iphone-duo-outer": "APP_IPHONE_DUO",
 }
+# Both Duo displays share one slot of at most 10, so the inner one adds only these.
+DUO_SLOT = "APP_IPHONE_DUO"
+DUO_INNER = "iphone-duo-inner"
+DUO_INNER_PICTURES = ["02-level", "03-level-ocean", "04-level-sumie", "05-styles"]
 WAIT_SECONDS = 180
 
 
@@ -72,8 +76,21 @@ def add_picture(set_id, file):
         "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
 
 
+def shots(set_id):
+    return [s["attributes"] for s in rows(f"/appScreenshotSets/{set_id}/appScreenshots")]
+
+
 def states(set_id):
-    return [(s["attributes"].get("assetDeliveryState") or {}).get("state") for s in rows(f"/appScreenshotSets/{set_id}/appScreenshots")]
+    return [(s.get("assetDeliveryState") or {}).get("state") for s in shots(set_id)]
+
+
+def add_duo_inner(set_id, folder):
+    there = shots(set_id)
+    if len(there) > 10 - len(DUO_INNER_PICTURES) or any(s["fileName"].startswith(DUO_INNER) for s in there):
+        return False
+    for picture in DUO_INNER_PICTURES:
+        add_picture(set_id, folder / DUO_INNER / (picture + ".jpg"))
+    return True
 
 
 def main():
@@ -95,7 +112,11 @@ def main():
         for size, slot in SLOTS.items():
             try:
                 if slot in sets and states(sets[slot]):
-                    print("  kept", slot)
+                    if slot == DUO_SLOT and add_duo_inner(sets[slot], folder):
+                        filled[slot] = sets[slot]
+                        print("  sent the inner display to", slot)
+                    else:
+                        print("  kept", slot)
                     continue
                 set_id = sets.get(slot) or call("POST", "/appScreenshotSets", {"data": {
                     "type": "appScreenshotSets", "attributes": {"screenshotDisplayType": slot},
@@ -103,6 +124,8 @@ def main():
                 filled[slot] = set_id
                 for picture in PICTURES:
                     add_picture(set_id, folder / size / (picture + ".jpg"))
+                if slot == DUO_SLOT:
+                    add_duo_inner(set_id, folder)
                 print("  sent", slot)
             except (RuntimeError, requests.RequestException) as problem:
                 failed = True
@@ -115,7 +138,7 @@ def main():
             time.sleep(10)
         for slot in filled:
             print("  now", slot, now[slot])
-            failed |= now[slot] != ["COMPLETE"] * len(PICTURES)
+            failed |= any(s != "COMPLETE" for s in now[slot])
     sys.exit(1 if failed else 0)
 
 
